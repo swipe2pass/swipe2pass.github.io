@@ -10,6 +10,10 @@ const clock = document.querySelector('#exam-clock');
 const questionPanel = document.querySelector('#exam-question');
 const resultPanel = document.querySelector('#exam-result');
 const rustoreUrl = document.querySelector('#exam').dataset.rustoreUrl;
+const requestedPack = new URLSearchParams(window.location.search).get('pack');
+if (Array.from(packSelect.options).some(option => option.value === requestedPack)) {
+    packSelect.value = requestedPack;
+}
 
 const resultMessages = {
     'too-many-mistakes': 'В основном билете три ошибки или больше.',

@@ -16,15 +16,16 @@
     });
 
     document.addEventListener('click', (event) => {
-        const link = event.target.closest('a[data-download]');
+        const link = event.target.closest('a[data-download], a[data-ticket-exam]');
         if (!link || event.defaultPrevented) return;
 
+        const goal = link.hasAttribute('data-ticket-exam') ? 'ticket_exam_click' : 'download_click';
         if (link.dataset.download === 'exam-result') {
             window.ym(counter, 'reachGoal', 'exam_download_click');
         }
 
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target) {
-            window.ym(counter, 'reachGoal', 'download_click');
+            window.ym(counter, 'reachGoal', goal);
             return;
         }
 
@@ -37,6 +38,6 @@
             window.location.assign(link.href);
         };
         const timeout = setTimeout(follow, 250);
-        window.ym(counter, 'reachGoal', 'download_click', {}, follow);
+        window.ym(counter, 'reachGoal', goal, {}, follow);
     });
 })();
