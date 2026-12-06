@@ -534,6 +534,12 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
     color: #145438;
 }
 
+.exam-result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 .exam-panel .answer-disclosure {
     margin-top: 8px;
 }

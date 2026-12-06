@@ -11,9 +11,17 @@
     document.head.append(script);
     window.ym(counter, 'init', { webvisor: false, clickmap: false, trackLinks: false });
 
+    document.addEventListener('swipe2pass:exam', (event) => {
+        window.ym(counter, 'reachGoal', event.detail);
+    });
+
     document.addEventListener('click', (event) => {
         const link = event.target.closest('a[data-download]');
         if (!link || event.defaultPrevented) return;
+
+        if (link.dataset.download === 'exam-result') {
+            window.ym(counter, 'reachGoal', 'exam_download_click');
+        }
 
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target) {
             window.ym(counter, 'reachGoal', 'download_click');

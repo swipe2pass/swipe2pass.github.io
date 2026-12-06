@@ -9,6 +9,7 @@ const progress = document.querySelector('#exam-progress');
 const clock = document.querySelector('#exam-clock');
 const questionPanel = document.querySelector('#exam-question');
 const resultPanel = document.querySelector('#exam-result');
+const rustoreUrl = document.querySelector('#exam').dataset.rustoreUrl;
 
 const resultMessages = {
     'too-many-mistakes': 'В основном билете три ошибки или больше.',
@@ -20,6 +21,10 @@ const resultMessages = {
 let exam;
 let pack;
 let timer;
+
+function reportGoal(name) {
+    document.dispatchEvent(new CustomEvent('swipe2pass:exam', { detail: name }));
+}
 
 function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -99,6 +104,7 @@ function renderQuestion() {
 
 function renderResult() {
     clearInterval(timer);
+    if (!resultPanel.hidden) return;
     attempt.hidden = true;
     resultPanel.hidden = false;
     resultPanel.replaceChildren();
@@ -108,6 +114,11 @@ function renderResult() {
     heading.tabIndex = -1;
     const summary = element('p', `Правильных ответов: ${correct} из ${exam.questions.length}.`);
     const restart = element('button', 'Новая попытка', 'exam-button');
+    const download = element('a', 'Скачать в RuStore', 'ticket-download');
+    download.href = rustoreUrl;
+    download.dataset.download = 'exam-result';
+    const actions = element('div', '', 'exam-result-actions');
+    actions.append(restart, download);
     restart.addEventListener('click', () => {
         resultPanel.hidden = true;
         startForm.hidden = false;
@@ -115,7 +126,7 @@ function renderResult() {
     });
     resultPanel.append(heading);
     if (!passed) resultPanel.append(element('p', resultMessages[exam.result]));
-    resultPanel.append(summary, restart);
+    resultPanel.append(summary, actions);
 
     const review = [];
     exam.questions.forEach((card, index) => {
@@ -133,6 +144,8 @@ function renderResult() {
         review.push(details);
     });
     if (review.length) resultPanel.append(element('h3', 'Разбор вопросов'), ...review);
+    reportGoal('exam_complete');
+    if (passed) reportGoal('exam_pass');
     heading.focus();
 }
 
@@ -151,6 +164,7 @@ startForm.addEventListener('submit', async event => {
         attempt.hidden = false;
         renderQuestion();
         timer = setInterval(updateClock, 250);
+        reportGoal('exam_start');
     } catch {
         error.textContent = 'Не удалось загрузить вопросы. Попробуйте ещё раз.';
         error.hidden = false;
